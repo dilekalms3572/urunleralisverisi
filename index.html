@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Ürünler</title>
+
+<style>
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #eef1f5;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+}
+
+/* Üst başlık */
+h1 {
+    margin-top: 20px;
+    font-size: 32px;
+    color: #333;
+    letter-spacing: 1px;
+}
+
+/* ARAMA SATIRI */
+#search-container {
+    position: relative;
+    width: 500px;
+    margin: 25px auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+
+#reset-button,
+#search-button {
+    background: #4A90E2;
+    color: white;
+    border: none;
+    padding: 10px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.2s;
+    box-shadow: 0 3px 5px rgba(0,0,0,0.15);
+}
+
+#reset-button:hover,
+#search-button:hover {
+    background: #2f73c5;
+}
+
+#search-input {
+    width: 230px;
+    padding: 10px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    outline: none;
+    transition: 0.2s;
+    font-size: 14px;
+}
+
+#search-input:focus {
+    border-color: #4A90E2;
+    box-shadow: 0 0 5px rgba(74,144,226,0.5);
+}
+
+/* Arama geçmişi */
+#search-history-dropdown {
+    margin-top: 8px;
+    padding: 8px;
+    width: 200px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+/* ✨ AUTOCOMPLETE / AÇILIR ARAMA MENÜSÜ */
+#autocomplete-list {
+    position: absolute;
+    top: 45px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 230px;
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    max-height: 180px;
+    overflow-y: auto;
+    display: none;
+    z-index: 1000;
+}
+
+.autocomplete-item {
+    padding: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.autocomplete-item:hover {
+    background: #f0f4ff;
+}
+
+/* ÜRÜNLER LİSTESİ */
+.products {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.product-card {
+    width: 240px;
+    background: white;
+    margin: 15px;
+    padding: 12px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+    transition: 0.3s;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+}
+
+.product-card img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.product-name {
+    font-size: 20px;
+    font-weight: bold;
+    margin: 10px 0 5px;
+    color: #333;
+}
+
+.old-price {
+    text-decoration: line-through;
+    color: #c40000;
+    font-size: 14px;
+}
+
+.new-price {
+    color: #1ba700;
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+/* SEPETE EKLE BUTONU */
+.add-to-cart {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(90deg, #4A90E2, #007bff);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+.add-to-cart:hover {
+    background: linear-gradient(90deg, #3d7acd, #005fcc);
+}
+
+/* 🛒 SEPET */
+#cart {
+    background: white;
+    padding: 25px;
+    margin: 25px auto;
+    width: 380px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+}
+
+#cart h2 {
+    font-size: 26px;
+    margin-bottom: 15px;
+}
+
+#clear-cart, #checkout {
+    width: 45%;
+    padding: 12px;
+    margin: 5px;
+    border: none;
+    background: #4A90E2;
+    color: white;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+#clear-cart:hover, #checkout:hover {
+    background: #357ac7;
+}
+
+/* Ödeme seçenekleri */
+#payment-options button {
+    padding: 10px 18px;
+    margin: 8px;
+    border: none;
+    border-radius: 8px;
+    background: #007bff;
+    color: white;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#payment-options button:hover {
+    background: #005fcc;
+}
+
+/* Mesaj */
+#message {
+    margin-top: 10px;
+    font-weight: bold;
+    color: green;
+    font-size: 18px;
+}
+
+#back-to-shopping {
+    padding: 10px 18px;
+    background: #4A90E2;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    margin-top: 10px;
+    cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<h1>Ürünler</h1>
+
+<!-- 🔍 ARAMA ALANI -->
+<div id="search-container">
+
+    <!-- GERİ BUTTON - SOLDA -->
+    <button id="reset-button">Geri</button>
+
+    <!-- ORTADA ARAMA KUTUSU -->
+    <input type="text" id="search-input" placeholder="Ürün ara..." autocomplete="off">
+
+    <!-- SAĞDA ARA BUTTON -->
+    <button id="search-button">Ara</button>
+
+    <div id="autocomplete-list"></div>
+</div>
+
+<select id="search-history-dropdown">
+    <option disabled selected>Arama Geçmişi</option>
+</select>
+
+<p id="no-results" style="display:none;color:red;">Ürün bulunamadı!</p>
+
+<!-- 🛒 ÜRÜNLER -->
+<div class="products">
+
+    <div class="product-card" data-name="Kalemler">
+        <img src="urun1.jpg.jpg">
+        <h3 class="product-name">Kalemler</h3>
+        <p class="old-price">50 TL</p>
+        <p class="new-price">30 TL</p>
+        <button class="add-to-cart" data-name="Kalemler" data-price="30">Sepete Ekle</button>
+    </div>
+
+    <div class="product-card" data-name="Kalemlik">
+        <img src="urun2.jpg.jpg">
+        <h3 class="product-name">Kalemlik</h3>
+        <p class="old-price">70 TL</p>
+        <p class="new-price">45 TL</p>
+        <button class="add-to-cart" data-name="Kalemlik" data-price="45">Sepete Ekle</button>
+    </div>
+
+    <div class="product-card" data-name="Cetveller">
+        <img src="urun3.jpg.jpg">
+        <h3 class="product-name">Cetveller</h3>
+        <p class="old-price">40 TL</p>
+        <p class="new-price">25 TL</p>
+        <button class="add-to-cart" data-name="Cetveller" data-price="25">Sepete Ekle</button>
+    </div>
+
+    <div class="product-card" data-name="Defterler">
+        <img src="urun4.jpg.jpg">
+        <h3 class="product-name">Defterler</h3>
+        <p class="old-price">60 TL</p>
+        <p class="new-price">40 TL</p>
+        <button class="add-to-cart" data-name="Defterler" data-price="40">Sepete Ekle</button>
+    </div>
+
+    <div class="product-card" data-name="Suluboya">
+        <img src="urun5.jpg.jpg">
+        <h3 class="product-name">Suluboya</h3>
+        <p class="old-price">90 TL</p>
+        <p class="new-price">60 TL</p>
+        <button class="add-to-cart" data-name="Suluboya" data-price="60">Sepete Ekle</button>
+    </div>
+
+    <div class="product-card" data-name="Okuma Kitabı">
+        <img src="urun6.jpg.jpg">
+        <h3 class="product-name">Okuma Kitabı</h3>
+        <p class="old-price">80 TL</p>
+        <p class="new-price">50 TL</p>
+        <button class="add-to-cart" data-name="Okuma Kitabı" data-price="50">Sepete Ekle</button>
+    </div>
+
+</div>
+
+<!-- 🛒 SEPET -->
+<div id="cart">
+    <h2>Sepet</h2>
+    <ul id="cart-items"></ul>
+    <p id="total-price">Toplam: 0 TL</p>
+    <button id="clear-cart">Sepeti Temizle</button>
+    <button id="checkout">Sepeti Onayla</button>
+
+    <div id="payment-options" style="display:none;">
+        <button onclick="pay('Nakit')">Nakit</button>
+        <button onclick="pay('Kredi Kartı')">Kredi Kartı</button>
+    </div>
+
+    <p id="message"></p>
+
+    <button id="back-to-shopping" style="display:none;">Alışverişe Dön</button>
+</div>
+
+<script>
+let cart = {};
+let searchHistory = JSON.parse(localStorage.getItem('searchHistory')) || [];
+
+/* === SEPET === */
+document.querySelectorAll('.add-to-cart').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+        let name = btn.dataset.name;
+        let price = Number(btn.dataset.price);
+
+        if (!cart[name]) cart[name] = {count:0, price:price};
+        cart[name].count++;
+
+        updateCart();
+    });
+});
+
+function updateCart(){
+    let list = document.getElementById("cart-items");
+    list.innerHTML = "";
+
+    let total = 0;
+
+    for (let item in cart){
+        list.innerHTML += `<li>${item}: ${cart[item].count} adet</li>`;
+        total += cart[item].count * cart[item].price;
+    }
+
+    document.getElementById("total-price").innerText = "Toplam: " + total + " TL";
+}
+
+document.getElementById("clear-cart").onclick = ()=>{
+    cart = {};
+    updateCart();
+};
+
+document.getElementById("checkout").onclick = ()=>{
+    if (Object.keys(cart).length === 0){
+        alert("Sepet boş!");
+        return;
+    }
+    document.getElementById("payment-options").style.display = "block";
+};
+
+function pay(method){
+    document.getElementById("message").innerText = "Ödeme başarılı! Yöntem: " + method;
+    cart = {};
+    updateCart();
+
+    document.getElementById("payment-options").style.display = "none";
+    document.getElementById("back-to-shopping").style.display = "block";
+}
+
+document.getElementById("back-to-shopping").onclick = ()=>{
+    document.getElementById("message").innerText = "";
+    document.getElementById("back-to-shopping").style.display = "none";
+};
+
+
+/* === ARAMA === */
+function performSearch(query){
+    query = query.toLowerCase();
+
+    const items = document.querySelectorAll(".product-card");
+    let found = false;
+
+    items.forEach(item=>{
+        let name = item.dataset.name.toLowerCase();
+
+        if (name.includes(query)){
+            item.style.display = "inline-block";
+            found = true;
+        } else {
+            item.style.display = "none";
+        }
+    });
+
+    document.getElementById("no-results").style.display = found ? "none" : "block";
+
+    if (query && !searchHistory.includes(query)){
+        searchHistory.push(query);
+        localStorage.setItem("searchHistory", JSON.stringify(searchHistory));
+        updateSearchHistory();
+    }
+}
+
+document.getElementById("search-button").onclick = ()=>{
+    performSearch(document.getElementById("search-input").value);
+};
+
+document.getElementById("reset-button").onclick = ()=>{
+    document.getElementById("search-input").value = "";
+    performSearch("");
+};
+
+
+/* === ARAMA GEÇMİŞİ === */
+function updateSearchHistory(){
+    const drop = document.getElementById("search-history-dropdown");
+    drop.innerHTML = `<option disabled selected>Arama Geçmişi</option>`;
+
+    searchHistory.forEach(item=>{
+        let opt = document.createElement("option");
+        opt.value = item;
+        opt.innerText = item;
+        drop.appendChild(opt);
+    });
+}
+
+document.getElementById("search-history-dropdown").onchange = function(){
+    document.getElementById("search-input").value = this.value;
+    performSearch(this.value);
+};
+
+updateSearchHistory();
+
+
+/* === AUTOCOMPLETE === */
+const searchInput = document.getElementById("search-input");
+const autocomplete = document.getElementById("autocomplete-list");
+
+searchInput.addEventListener("input", ()=>{
+    let value = searchInput.value.toLowerCase();
+    autocomplete.innerHTML = "";
+
+    if (!value){
+        autocomplete.style.display = "none";
+        return;
+    }
+
+    let items = Array.from(document.querySelectorAll(".product-card"));
+    let matches = items.filter(p=>p.dataset.name.toLowerCase().includes(value));
+
+    if (matches.length === 0){
+        autocomplete.style.display = "none";
+        return;
+    }
+
+    matches.forEach(p=>{
+        let div = document.createElement("div");
+        div.className = "autocomplete-item";
+        div.innerText = p.dataset.name;
+        div.onclick = ()=>{
+            searchInput.value = p.dataset.name;
+            performSearch(p.dataset.name);
+            autocomplete.style.display = "none";
+        };
+        autocomplete.appendChild(div);
+    });
+
+    autocomplete.style.display = "block";
+});
+
+searchInput.addEventListener("blur", ()=>{
+    setTimeout(()=>autocomplete.style.display="none", 150);
+});
+</script>
+
+</body>
+</html>
